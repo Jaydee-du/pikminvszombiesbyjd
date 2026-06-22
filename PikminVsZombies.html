@@ -6,8 +6,10 @@
 <title>PIKMIN VS ZOMBIES</title>
 <style>
   :root{
-    --bg:#000000;
-    --wall:#a6431f;
+    --bg:#05080f;
+    --wall:#8b3a1a;
+    --wall-top:#d4612e;
+    --wall-side:#5a2210;
     --wall-glow:#e0703a;
     --pellet:#ffd877;
     --pac:#ffe600;
@@ -32,280 +34,411 @@
     --green-flower-center:#2e7d28;
     --sword-blade:#d8e8ee;
     --sword-hilt:#8a5a1f;
+    --accent-glow: rgba(224,112,58,0.5);
   }
-  *{box-sizing:border-box;}
-  html,body{
-    margin:0;
-    padding:0;
-    background:var(--bg);
-    min-height:100%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-family:'Press Start 2P', 'Courier New', monospace;
-    color:var(--text);
-    overflow-x:hidden;
-    overflow-y:auto;
-    -webkit-tap-highlight-color:transparent;
-    touch-action:pan-y;
-  }
-  @font-face{
-    font-family:'Press Start 2P';
-    src:local('Press Start 2P');
-  }
-  #wrap{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:10px;
-    padding:16px;
-    width:100%;
-    max-width:680px;
-    margin:0 auto;
-  }
-  #hud{
-    display:flex;
-    justify-content:space-between;
-    width:100%;
-    font-size:14px;
-    letter-spacing:1px;
-    text-shadow:0 0 6px rgba(255,216,119,.6);
-    gap:6px;
-    flex-wrap:wrap;
-  }
-  #hud .label{font-size:10px; opacity:.7; display:block; margin-bottom:4px;}
-  #bigPikminBanner{
-    display:none;
-    width:100%;
-    text-align:center;
-    font-size:11px;
-    letter-spacing:1px;
-    color:#bfffb0;
-    text-shadow:0 0 8px rgba(95,224,90,.8);
-    animation:bigPikminPulse 0.6s ease-in-out infinite alternate;
-  }
-  #bigPikminBanner.show{ display:block; }
-  @keyframes bigPikminPulse{
-    from{ opacity:.7; }
-    to{ opacity:1; }
-  }
-  #stage{
-    position:relative;
-    width:100%;
-    max-width:644px;
-    aspect-ratio: 92 / 85;
-  }
-  canvas{
-    background:#000;
-    image-rendering:pixelated;
-    box-shadow:0 0 0 2px var(--wall), 0 0 24px 4px rgba(224,112,58,.45);
-    border-radius:4px;
-    width:100%;
-    height:100%;
-    display:block;
-    touch-action:none;
-  }
-  #devCredit{
-    font-size:14px;
-    letter-spacing:2px;
-    color:var(--text);
-    opacity:.85;
-    text-align:center;
-    margin:0;
-    font-family:'Press Start 2P', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Courier New', monospace;
-  }
-  #title{
-    font-size:22px;
-    letter-spacing:4px;
-    color:var(--pac);
-    text-shadow:0 0 10px rgba(255,230,0,.7), 0 0 2px #fff;
-    margin:0;
-    text-align:center;
-  }
-  #footer{
-    font-size:9px;
-    opacity:.6;
-    text-align:center;
-    line-height:1.6;
-  }
-  #overlay{
-    position:absolute;
-    inset:0;
-    display:none;
-    align-items:center;
-    justify-content:center;
-    flex-direction:column;
-    gap:14px;
-    background:rgba(0,0,0,.78);
-    text-align:center;
-    border-radius:4px;
-  }
-  #overlay.show{display:flex;}
-  #overlay h2{
-    font-size:20px;
-    margin:0;
-    color:var(--pac);
-    text-shadow:0 0 10px rgba(255,230,0,.7);
-  }
-  #overlay p{
-    font-size:11px;
-    margin:0;
-    line-height:1.8;
-  }
-  button#startBtn{
-    font-family:inherit;
-    background:transparent;
-    border:2px solid var(--pac);
-    color:var(--pac);
-    padding:8px 18px;
-    font-size:11px;
-    letter-spacing:2px;
-    cursor:pointer;
-    border-radius:2px;
-    transition:background .15s, color .15s;
-  }
-  button#startBtn:hover{
-    background:var(--pac);
-    color:#000;
-  }
-  .lives-pac{
-    display:inline-block;
-    width:12px;
-    height:12px;
-    background:var(--pac);
-    border-radius:50%;
-    margin-left:4px;
-    clip-path:polygon(100% 50%, 50% 50%, 100% 20%);
-    transform:rotate(0deg);
-  }
-  #muteBtn{
-    font-family:inherit;
-    background:transparent;
-    border:1px solid var(--text);
-    color:var(--text);
-    font-size:13px;
-    line-height:1;
-    padding:3px 7px;
-    cursor:pointer;
-    border-radius:2px;
-    opacity:.8;
-  }
-  #muteBtn:hover{ opacity:1; border-color:var(--pac); color:var(--pac); }
-  #muteBtn.is-muted{ opacity:.4; }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 
-  /* ---------- Touch swipe hint ---------- */
-  #swipeHint{
-    display:none;
-    position:absolute;
-    inset:0;
-    pointer-events:none;
-    align-items:center;
-    justify-content:center;
-    z-index:5;
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    font-family: 'Courier New', monospace;
+    color: var(--text);
+    overflow: hidden; /* PREVENT PAGE SCROLL */
+    touch-action: none; /* PREVENT ALL DEFAULT TOUCH SCROLL */
+    user-select: none;
+    -webkit-user-select: none;
   }
-  .touch-active #swipeHint.show{ display:flex; }
-  #swipeHint .swipe-icon{
-    width:70px;
-    height:70px;
-    opacity:0;
-    animation: swipeSweep 2.2s ease-in-out infinite;
-  }
-  #swipeHint .swipe-icon svg{
-    width:100%;
-    height:100%;
-    filter: drop-shadow(0 0 6px rgba(0,0,0,.6));
-  }
-  @keyframes swipeSweep{
-    0%   { opacity:0; transform:translateX(-22px); }
-    15%  { opacity:.85; }
-    50%  { opacity:.85; transform:translateX(22px); }
-    70%  { opacity:0; transform:translateX(22px); }
-    100% { opacity:0; transform:translateX(-22px); }
-  }
-  #pauseBtn{
-    font-family:inherit;
-    background:transparent;
-    border:1px solid var(--text);
-    color:var(--text);
-    font-size:11px;
-    line-height:1;
-    padding:3px 8px;
-    cursor:pointer;
-    border-radius:2px;
-    opacity:.8;
-  }
-  #pauseBtn:hover{ opacity:1; border-color:var(--pac); color:var(--pac); }
-  #saveBtn{
-    font-family:inherit;
-    background:transparent;
-    border:1px solid var(--text);
-    color:var(--text);
-    font-size:13px;
-    line-height:1;
-    padding:3px 7px;
-    cursor:pointer;
-    border-radius:2px;
-    opacity:.8;
-  }
-  #saveBtn:hover{ opacity:1; border-color:var(--pac); color:var(--pac); }
-  #saveBtn.saved{ border-color:var(--green-flower); color:var(--green-flower); }
 
-  @media (max-width: 480px){
-    #title{ font-size:16px; letter-spacing:2px; }
-    #devCredit{ font-size:11px; letter-spacing:1px; }
-    #hud{ font-size:10px; }
-    #footer{ display:none; }
+  /* Animated background particles */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(139,58,26,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(95,224,90,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(255,0,0,0.05) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
   }
-  @media (max-width: 360px){
-    #title{ font-size:13px; letter-spacing:1px; }
-    #devCredit{ font-size:9px; }
-    #hud{ font-size:9px; }
+
+  #wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    padding: 0;
+    position: relative;
+    z-index: 1;
   }
-  @media (max-height: 700px) and (max-width: 480px){
-    #wrap{ padding:8px; gap:6px; }
-    #stage{ max-width:92vw; }
+
+  /* TOP HUD BAR */
+  #topBar {
+    width: 100%;
+    background: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(5,8,15,0.85) 100%);
+    border-bottom: 1px solid rgba(224,112,58,0.35);
+    padding: 6px 10px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  #devCredit {
+    font-size: 8px;
+    letter-spacing: 2px;
+    color: rgba(255,216,119,0.45);
+    text-align: center;
+  }
+
+  #title {
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: var(--pac);
+    text-shadow: 0 0 12px rgba(255,230,0,0.8), 0 0 30px rgba(255,100,0,0.4), 0 2px 0 rgba(0,0,0,0.8);
+    margin: 0;
+    text-align: center;
+    font-weight: bold;
+    /* 3D text effect */
+    text-shadow:
+      1px 1px 0 #8a3a00,
+      2px 2px 0 #5a2500,
+      3px 3px 0 #3a1800,
+      0 0 15px rgba(255,200,0,0.7),
+      0 0 40px rgba(255,100,0,0.3);
+  }
+
+  #hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+
+  .hud-label {
+    font-size: 7px;
+    opacity: 0.55;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .hud-value {
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-shadow: 0 0 6px rgba(255,216,119,0.6);
+  }
+
+  .hud-btn {
+    font-family: inherit;
+    background: rgba(255,216,119,0.08);
+    border: 1px solid rgba(255,216,119,0.3);
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1;
+    padding: 4px 8px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.15s;
+  }
+  .hud-btn:hover, .hud-btn:active { background: rgba(255,216,119,0.2); border-color: var(--pac); }
+  .hud-btn.is-muted { opacity: 0.35; }
+  .hud-btn.saved { border-color: var(--green-flower); color: var(--green-flower); }
+
+  #bigPikminBanner {
+    display: none;
+    width: 100%;
+    text-align: center;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #bfffb0;
+    text-shadow: 0 0 8px rgba(95,224,90,0.9);
+    padding: 2px 0;
+    animation: bigPulse 0.5s ease-in-out infinite alternate;
+    background: rgba(95,224,90,0.06);
+    border-top: 1px solid rgba(95,224,90,0.2);
+    border-bottom: 1px solid rgba(95,224,90,0.2);
+    flex-shrink: 0;
+  }
+  #bigPikminBanner.show { display: block; }
+  @keyframes bigPulse { from{opacity:.7} to{opacity:1} }
+
+  /* STAGE: fills remaining height */
+  #stage {
+    position: relative;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    touch-action: none;
+    cursor: none;
+  }
+
+  /* 3D SCANLINE OVERLAY */
+  #stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(0,0,0,0.04) 3px,
+      rgba(0,0,0,0.04) 4px
+    );
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* BOTTOM CONTROLS */
+  #dpadArea {
+    width: 100%;
+    background: linear-gradient(0deg, rgba(0,0,0,0.95) 0%, rgba(5,8,15,0.85) 100%);
+    border-top: 1px solid rgba(224,112,58,0.25);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    flex-shrink: 0;
+    gap: 12px;
+  }
+  .touch-active #dpadArea { display: flex; }
+
+  #dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
+    gap: 4px;
+  }
+
+  .dpad-btn {
+    background: rgba(255,216,119,0.07);
+    border: 1px solid rgba(255,216,119,0.2);
+    border-radius: 8px;
+    color: rgba(255,216,119,0.7);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.1s, transform 0.08s;
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+    /* 3D button look */
+    box-shadow: 0 3px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .dpad-btn:active, .dpad-btn.pressed {
+    background: rgba(255,216,119,0.2);
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .dpad-center { background: transparent; border-color: transparent; pointer-events: none; }
+
+  #swipeHint {
+    display: none;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    background: rgba(0,0,0,0.35);
+  }
+  #swipeHint.show { display: flex; }
+
+  .swipe-icon {
+    width: 80px; height: 80px;
+    opacity: 0;
+    animation: swipeSweep 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px rgba(255,216,119,0.6));
+  }
+  @keyframes swipeSweep {
+    0%   { opacity:0; transform:translateX(-28px); }
+    15%  { opacity:.9; }
+    50%  { opacity:.9; transform:translateX(28px); }
+    70%  { opacity:0; transform:translateX(28px); }
+    100% { opacity:0; transform:translateX(-28px); }
+  }
+
+  /* OVERLAY */
+  #overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    background: rgba(0,0,0,0.88);
+    text-align: center;
+    z-index: 10;
+    backdrop-filter: blur(2px);
+  }
+  #overlay.show { display: flex; }
+
+  #overlay h2 {
+    font-size: 22px;
+    margin: 0;
+    color: var(--pac);
+    text-shadow:
+      1px 1px 0 #8a3a00,
+      2px 2px 0 #5a2500,
+      0 0 20px rgba(255,200,0,0.8);
+    letter-spacing: 3px;
+  }
+
+  #overlay p {
+    font-size: 10px;
+    margin: 0;
+    line-height: 2;
+    color: rgba(255,216,119,0.8);
+    max-width: 280px;
+  }
+
+  #startBtn {
+    font-family: inherit;
+    background: linear-gradient(180deg, rgba(255,230,0,0.15) 0%, rgba(255,100,0,0.1) 100%);
+    border: 2px solid var(--pac);
+    color: var(--pac);
+    padding: 10px 28px;
+    font-size: 13px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.15s;
+    box-shadow: 0 0 16px rgba(255,230,0,0.25), 0 3px 0 rgba(139,58,26,0.8);
+    text-transform: uppercase;
+  }
+  #startBtn:hover, #startBtn:active {
+    background: var(--pac);
+    color: #000;
+    box-shadow: 0 0 24px rgba(255,230,0,0.5);
+    transform: translateY(-1px);
+  }
+
+  .lives-icon {
+    display: inline-block;
+    width: 10px; height: 10px;
+    background: var(--pac);
+    border-radius: 50%;
+    margin-left: 3px;
+    clip-path: polygon(100% 50%, 50% 50%, 100% 20%);
+    box-shadow: 0 0 4px rgba(255,230,0,0.7);
+  }
+
+  /* Scary vignette effect */
+  #vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.65) 100%);
+    z-index: 3;
+  }
+
+  @media (min-width: 481px) {
+    #wrap { max-width: 420px; }
+    #title { font-size: 20px; }
+    .touch-active #dpadArea { display: none; }
   }
 </style>
 </head>
 <body>
 <div id="wrap">
-  <div id="devCredit">Developer : JD 杜杰迪</div>
-  <h1 id="title">PIKMIN VS ZOMBIES</h1>
-  <div id="hud">
-    <div><span class="label">SCORE</span><span id="score">0</span></div>
-    <div><span class="label">HIGH SCORE</span><span id="high">0</span></div>
-    <div><span class="label">LIVES</span><span id="lives"></span></div>
-    <div><span class="label">SOUND</span><button id="muteBtn" aria-label="Toggle sound">🔊</button></div>
-    <div><span class="label">GAME</span><button id="pauseBtn" aria-label="Pause">II</button></div>
-    <div><span class="label">SAVE</span><button id="saveBtn" aria-label="Save screenshot">💾</button></div>
+  <div id="topBar">
+    <div id="devCredit">DEVELOPER : JD 杜杰迪</div>
+    <h1 id="title">PIKMIN VS ZOMBIES</h1>
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-label">SCORE</span>
+        <span class="hud-value" id="score">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">BEST</span>
+        <span class="hud-value" id="high">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">LIVES</span>
+        <span class="hud-value" id="lives"></span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">SFX</span>
+        <button class="hud-btn" id="muteBtn" aria-label="Toggle sound">🔊</button>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">GAME</span>
+        <button class="hud-btn" id="pauseBtn" aria-label="Pause">⏸</button>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">SAVE</span>
+        <button class="hud-btn" id="saveBtn" aria-label="Save">💾</button>
+      </div>
+    </div>
   </div>
-  <div id="bigPikminBanner">⚔️ BIG PIKMIN — <span id="bigPikminTime">0</span>s</div>
+
+  <div id="bigPikminBanner">⚔️ BIG PIKMIN — <span id="bigPikminTime">0</span>s REMAINING</div>
+
   <div id="stage">
     <canvas id="game" width="644" height="595"></canvas>
+    <div id="vignette"></div>
     <div id="swipeHint">
       <div class="swipe-icon">
         <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <path d="M20 50 H70" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none"/>
-          <path d="M55 32 L75 50 L55 68" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          <circle cx="20" cy="50" r="9" fill="#ffffff" opacity="0.9"/>
+          <path d="M20 50 H70" stroke="#ffd877" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <path d="M55 32 L75 50 L55 68" stroke="#ffd877" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="20" cy="50" r="9" fill="#ffd877" opacity="0.9"/>
         </svg>
       </div>
     </div>
     <div id="overlay" class="show">
       <h2 id="overlayTitle">PIKMIN VS ZOMBIES</h2>
-      <p id="overlayText">Swipe the maze to move (or use arrow keys / WASD on desktop).<br>Eat all dots. Avoid zombies.<br>Power pellets turn the tables — briefly.<br>Find a green flower to become Big Pikmin!</p>
-      <button id="startBtn">START</button>
+      <p id="overlayText">Swipe to move Pikmin.<br>Eat all dots. Avoid zombies.<br>Power pellets — fight back!<br>Green flower = Big Pikmin mode!</p>
+      <button id="startBtn">▶ START</button>
     </div>
   </div>
-  <div id="footer">ARROW KEYS or WASD to move &nbsp;•&nbsp; P to pause</div>
+
+  <!-- D-PAD (touch only) -->
+  <div id="dpadArea">
+    <div id="dpad">
+      <div></div>
+      <div class="dpad-btn" id="btnUp">▲</div>
+      <div></div>
+      <div class="dpad-btn" id="btnLeft">◀</div>
+      <div class="dpad-center"></div>
+      <div class="dpad-btn" id="btnRight">▶</div>
+      <div></div>
+      <div class="dpad-btn" id="btnDown">▼</div>
+      <div></div>
+    </div>
+  </div>
 </div>
 
 <script>
 (function(){
   "use strict";
 
-  // ---------- Maze layout ----------
-  // 0 empty, 1 wall, 2 dot, 3 power pellet, 4 empty (already eaten/path), 5 tunnel path (no dot)
+  // ── Maze layout ──────────────────────────────────────────────
   const layout = [
     "1111111111111111111111111111",
     "1222222222222112222222222221",
@@ -340,15 +473,14 @@
 
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
-  canvas.width = COLS*TILE;
-  canvas.height = ROWS*TILE + 20; // small top margin for symmetry
+  canvas.width = COLS * TILE;
+  canvas.height = ROWS * TILE + 20;
 
   const OFFSET_Y = 10;
 
-  // grid data, mutable copy (numbers)
   let grid = [];
   function buildGrid(){
-    grid = layout.map(row=>row.split('').map(ch=>{
+    grid = layout.map(row => row.split('').map(ch => {
       if(ch==='1') return 1;
       if(ch==='2') return 2;
       if(ch==='3') return 3;
@@ -360,14 +492,14 @@
   let dotsRemaining = 0;
   function countDots(){
     dotsRemaining = 0;
-    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) if(grid[r][c]===2||grid[r][c]===3) dotsRemaining++;
+    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(grid[r][c]===2||grid[r][c]===3) dotsRemaining++;
   }
   countDots();
 
   function isWall(col,row){
-    if(row<0||row>=ROWS) return false; // allow tunnel wrap vertically? we restrict horizontally below
-    if(col<0) col = COLS-1;
-    if(col>=COLS) col = 0;
+    if(row<0||row>=ROWS) return false;
+    if(col<0) col=COLS-1;
+    if(col>=COLS) col=0;
     return grid[row][col]===1;
   }
 
@@ -375,7 +507,7 @@
     return {x: col*TILE+TILE/2, y: row*TILE+TILE/2+OFFSET_Y};
   }
 
-  // ---------- Entities ----------
+  // ── Entities ──────────────────────────────────────────────────
   const DIRS = {
     up:{x:0,y:-1}, down:{x:0,y:1}, left:{x:-1,y:0}, right:{x:1,y:0}
   };
@@ -389,8 +521,8 @@
     mouthDir:1,
     alive:true,
   };
-  const start = tileCenter(pacman.col,pacman.row);
-  pacman.x=start.x; pacman.y=start.y;
+  const startPos = tileCenter(pacman.col, pacman.row);
+  pacman.x = startPos.x; pacman.y = startPos.y;
 
   const ghostDefs = [
     {name:'rotter',  color:'--zombie-skin',       col:14, row:10, scatterCol:26, scatterRow:1},
@@ -420,17 +552,14 @@
   let frightTimer = 0;
   let gameRunning=false, paused=false;
   let gameOverFlag=false, winFlag=false;
-  let levelStartGuard = 60; // brief pause frames at level/life start
+  let levelStartGuard = 60;
 
-  // ---------- Big Pikmin power-up (green flower) ----------
-  // Fixed map spots where a green flower can spawn. Each respawns on a cooldown
-  // after being collected, so the power-up is rare but reliably available again.
   const bigPikminSpots = [
     {col:1,  row:1,  active:true, cooldown:0},
     {col:22, row:19, active:true, cooldown:0},
   ];
-  const BIG_PIKMIN_DURATION = 480; // ~8s at 60fps
-  const BIG_PIKMIN_RESPAWN_DELAY = 900; // ~15s at 60fps after being eaten
+  const BIG_PIKMIN_DURATION = 480;
+  const BIG_PIKMIN_RESPAWN_DELAY = 900;
   let bigPikminTimer = 0;
 
   const scoreEl = document.getElementById('score');
@@ -445,30 +574,28 @@
 
   highEl.textContent = highScore;
 
-  // ---------- Sound engine (synthesized, no audio files) ----------
+  // ── CINEMATIC HORROR SOUND ENGINE ─────────────────────────────
   const Sound = (function(){
-    let ctx = null;
+    let actx = null;
     let muted = false;
     const muteBtn = document.getElementById('muteBtn');
 
     function ensureCtx(){
-      if(!ctx){
+      if(!actx){
         const AC = window.AudioContext || window.webkitAudioContext;
         if(!AC) return null;
-        ctx = new AC();
+        actx = new AC();
       }
-      if(ctx.state === 'suspended') ctx.resume();
-      return ctx;
+      if(actx.state==='suspended') actx.resume();
+      return actx;
     }
 
-    // Unlock audio on first user gesture (browsers block autoplay until interaction)
     function unlock(){
       ensureCtx();
-      window.removeEventListener('keydown', unlock);
-      window.removeEventListener('click', unlock);
     }
     window.addEventListener('keydown', unlock, {once:true});
     window.addEventListener('click', unlock, {once:true});
+    window.addEventListener('touchstart', unlock, {once:true});
 
     muteBtn.addEventListener('click', ()=>{
       muted = !muted;
@@ -497,13 +624,11 @@
       osc.stop(t0+dur+0.02);
     }
 
-    // classic two-note "waka" chomp, alternates pitch each call
     let chompToggle = false;
     function chomp(){
       chompToggle = !chompToggle;
       tone(chompToggle ? 220 : 150, 0.06, {type:'square', vol:0.045});
     }
-
     function dot(){ chomp(); }
 
     function powerPellet(){
@@ -511,19 +636,18 @@
       const ac = ensureCtx();
       if(!ac) return;
       const t0 = ac.currentTime;
-      [0,1,2,3].forEach(i=>{
-        tone(110 + i*40, 0.12, {type:'sawtooth', vol:0.05});
+      // Eerie power-up chord
+      [80, 120, 160, 240].forEach((f,i)=>{
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f*(1+i*0.08), t0+i*0.06);
+        osc.frequency.linearRampToValueAtTime(f*0.5, t0+0.7);
+        g.gain.setValueAtTime(0.04, t0+i*0.06);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0+0.8);
+        osc.connect(g); g.connect(ac.destination);
+        osc.start(t0+i*0.06); osc.stop(t0+0.85);
       });
-      // staggered descending sweep for drama
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
-      osc.type='sawtooth';
-      osc.frequency.setValueAtTime(500, t0);
-      osc.frequency.exponentialRampToValueAtTime(80, t0+0.5);
-      gain.gain.setValueAtTime(0.05, t0);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0+0.5);
-      osc.connect(gain); gain.connect(ac.destination);
-      osc.start(t0); osc.stop(t0+0.52);
     }
 
     function ghostEaten(){
@@ -531,33 +655,35 @@
       const ac = ensureCtx();
       if(!ac) return;
       const t0 = ac.currentTime;
+      // Banshee shriek
       const osc = ac.createOscillator();
       const gain = ac.createGain();
-      osc.type='sine';
-      osc.frequency.setValueAtTime(900, t0);
-      osc.frequency.exponentialRampToValueAtTime(1800, t0+0.15);
-      gain.gain.setValueAtTime(0.05, t0);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0+0.18);
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(200, t0);
+      osc.frequency.exponentialRampToValueAtTime(1400, t0+0.08);
+      osc.frequency.exponentialRampToValueAtTime(300, t0+0.22);
+      gain.gain.setValueAtTime(0.07, t0);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0+0.25);
       osc.connect(gain); gain.connect(ac.destination);
-      osc.start(t0); osc.stop(t0+0.2);
+      osc.start(t0); osc.stop(t0+0.28);
     }
 
     function bigPikmin(){
       if(muted) return;
       const ac = ensureCtx();
       if(!ac) return;
-      const notes = [330,415,494,660]; // heroic rising arpeggio
+      const notes = [220, 277, 330, 440, 554];
       let t = ac.currentTime;
       notes.forEach(f=>{
         const osc = ac.createOscillator();
         const gain = ac.createGain();
-        osc.type='triangle';
+        osc.type = 'triangle';
         osc.frequency.setValueAtTime(f, t);
-        gain.gain.setValueAtTime(0.07, t);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t+0.18);
+        gain.gain.setValueAtTime(0.08, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t+0.2);
         osc.connect(gain); gain.connect(ac.destination);
-        osc.start(t); osc.stop(t+0.2);
-        t += 0.09;
+        osc.start(t); osc.stop(t+0.22);
+        t += 0.1;
       });
     }
 
@@ -568,13 +694,13 @@
       const t0 = ac.currentTime;
       const osc = ac.createOscillator();
       const gain = ac.createGain();
-      osc.type='triangle';
-      osc.frequency.setValueAtTime(500, t0);
-      osc.frequency.exponentialRampToValueAtTime(220, t0+0.35);
-      gain.gain.setValueAtTime(0.05, t0);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0+0.38);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(440, t0);
+      osc.frequency.exponentialRampToValueAtTime(110, t0+0.5);
+      gain.gain.setValueAtTime(0.06, t0);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0+0.55);
       osc.connect(gain); gain.connect(ac.destination);
-      osc.start(t0); osc.stop(t0+0.4);
+      osc.start(t0); osc.stop(t0+0.6);
     }
 
     function swordSlash(){
@@ -582,16 +708,15 @@
       const ac = ensureCtx();
       if(!ac) return;
       const t0 = ac.currentTime;
-      // quick noisy metallic swish using a fast downward sweep plus a short burst
       const osc = ac.createOscillator();
       const gain = ac.createGain();
-      osc.type='sawtooth';
+      osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(1800, t0);
       osc.frequency.exponentialRampToValueAtTime(300, t0+0.1);
-      gain.gain.setValueAtTime(0.06, t0);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0+0.12);
+      gain.gain.setValueAtTime(0.07, t0);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0+0.13);
       osc.connect(gain); gain.connect(ac.destination);
-      osc.start(t0); osc.stop(t0+0.13);
+      osc.start(t0); osc.stop(t0+0.15);
     }
 
     function death(){
@@ -600,33 +725,37 @@
       const ac = ensureCtx();
       if(!ac) return;
       const t0 = ac.currentTime;
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
-      osc.type='sawtooth';
-      osc.frequency.setValueAtTime(500, t0);
-      osc.frequency.exponentialRampToValueAtTime(40, t0+1.1);
-      gain.gain.setValueAtTime(0.06, t0);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0+1.15);
-      osc.connect(gain); gain.connect(ac.destination);
-      osc.start(t0); osc.stop(t0+1.2);
+      // Cinematic death — low rumble descending
+      [1, 0.5, 0.25].forEach((mult, i)=>{
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = i===0 ? 'sawtooth' : 'sine';
+        osc.frequency.setValueAtTime(400*mult, t0+i*0.1);
+        osc.frequency.exponentialRampToValueAtTime(30*mult, t0+1.3+i*0.1);
+        gain.gain.setValueAtTime(0.05, t0+i*0.1);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0+1.4+i*0.1);
+        osc.connect(gain); gain.connect(ac.destination);
+        osc.start(t0+i*0.1); osc.stop(t0+1.5+i*0.1);
+      });
     }
 
     function startJingle(){
       if(muted) return;
       const ac = ensureCtx();
       if(!ac) return;
-      const notes = [392,392,440,494,392,392,440,494,523,587,523,494,440,392];
+      // Ominous minor key fanfare instead of happy one
+      const notes = [196, 233, 196, 175, 131, 175, 196, 233, 196];
       let t = ac.currentTime + 0.05;
       notes.forEach((f,i)=>{
         const osc = ac.createOscillator();
         const gain = ac.createGain();
-        osc.type='square';
+        osc.type = 'square';
         osc.frequency.setValueAtTime(f, t);
-        gain.gain.setValueAtTime(0.05, t);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t+0.13);
+        gain.gain.setValueAtTime(0.04, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t+0.14);
         osc.connect(gain); gain.connect(ac.destination);
-        osc.start(t); osc.stop(t+0.14);
-        t += 0.1;
+        osc.start(t); osc.stop(t+0.16);
+        t += 0.11;
       });
     }
 
@@ -634,100 +763,135 @@
       if(muted) return;
       const ac = ensureCtx();
       if(!ac) return;
-      const notes = [523,659,784,1047];
+      const notes = [392, 494, 587, 698, 784, 1047];
       let t = ac.currentTime;
       notes.forEach(f=>{
         const osc = ac.createOscillator();
         const gain = ac.createGain();
-        osc.type='square';
+        osc.type = 'square';
         osc.frequency.setValueAtTime(f, t);
         gain.gain.setValueAtTime(0.06, t);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t+0.25);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t+0.3);
         osc.connect(gain); gain.connect(ac.destination);
-        osc.start(t); osc.stop(t+0.26);
-        t += 0.16;
+        osc.start(t); osc.stop(t+0.32);
+        t += 0.18;
       });
     }
 
-    // ---------- Ambient loops ----------
-    // Base "siren": a slow, dissonant, lurching drone — two close-detuned low
-    // oscillators beating against each other, plus an occasional low groan,
-    // for an uneasy Plants-vs-Zombies-style horde-is-coming feeling.
-    let sirenOsc=null, sirenOsc2=null, sirenGain=null, sirenLfo=null, moanInterval=null;
+    // ── CINEMATIC HORROR AMBIENT MUSIC ────────────────────────
+    // Deep rumbling bass + high dissonant overtones + random stingers
+    let sirenOsc=null, sirenOsc2=null, sirenOsc3=null;
+    let sirenGain=null, sirenLfo=null, moanInterval=null, stingerInterval=null;
 
     function startSiren(){
       if(muted || sirenOsc) return;
       const ac = ensureCtx();
       if(!ac) return;
+
+      // Sub-bass rumble (very low, felt more than heard)
       sirenOsc = ac.createOscillator();
-      sirenOsc2 = ac.createOscillator();
-      sirenGain = ac.createGain();
-      sirenLfo = ac.createOscillator();
-      const lfoGain = ac.createGain();
-
       sirenOsc.type = 'sawtooth';
-      sirenOsc.frequency.value = 73; // low D-ish drone
+      sirenOsc.frequency.value = 38;
+
+      // Mid-range dissonant second
+      sirenOsc2 = ac.createOscillator();
       sirenOsc2.type = 'sawtooth';
-      sirenOsc2.frequency.value = 77; // slightly detuned for an uneasy beating effect
+      sirenOsc2.frequency.value = 57; // tritone-ish — the "devil's interval"
 
+      // High eerie harmonic
+      sirenOsc3 = ac.createOscillator();
+      sirenOsc3.type = 'triangle';
+      sirenOsc3.frequency.value = 228; // 6x the root, slightly sharp for unease
+
+      sirenGain = ac.createGain();
+      sirenGain.gain.value = 0.028;
+
+      // Slow pulse LFO — heartbeat-like
+      sirenLfo = ac.createOscillator();
       sirenLfo.type = 'sine';
-      sirenLfo.frequency.value = 0.18; // slow, lurching wobble
-      lfoGain.gain.value = 5;
+      sirenLfo.frequency.value = 0.6; // ~36bpm, slow heartbeat
+      const lfoGain = ac.createGain();
+      lfoGain.gain.value = 0.01;
       sirenLfo.connect(lfoGain);
-      lfoGain.connect(sirenOsc.frequency);
-      lfoGain.connect(sirenOsc2.frequency);
+      lfoGain.connect(sirenGain.gain);
 
-      sirenGain.gain.value = 0.022;
+      // Slow pitch creep on overtone for unease
+      const creepLfo = ac.createOscillator();
+      creepLfo.type = 'sine';
+      creepLfo.frequency.value = 0.07;
+      const creepGain = ac.createGain();
+      creepGain.gain.value = 8;
+      creepLfo.connect(creepGain);
+      creepGain.connect(sirenOsc3.frequency);
+
       sirenOsc.connect(sirenGain);
       sirenOsc2.connect(sirenGain);
+      sirenOsc3.connect(sirenGain);
       sirenGain.connect(ac.destination);
-      sirenOsc.start();
-      sirenOsc2.start();
-      sirenLfo.start();
 
-      // occasional low groaning moan, like a distant zombie
+      sirenOsc.start(); sirenOsc2.start(); sirenOsc3.start();
+      sirenLfo.start(); creepLfo.start();
+
+      // Random distant horror stingers
       moanInterval = setInterval(()=>{
         if(muted) return;
-        const a2 = ensureCtx();
-        if(!a2) return;
+        const a2 = ensureCtx(); if(!a2) return;
         const t0 = a2.currentTime;
+        // Low zombie groan — descends like a dying breath
         const mOsc = a2.createOscillator();
         const mGain = a2.createGain();
         mOsc.type = 'sawtooth';
-        mOsc.frequency.setValueAtTime(110 + Math.random()*20, t0);
-        mOsc.frequency.exponentialRampToValueAtTime(60, t0+1.1);
+        mOsc.frequency.setValueAtTime(85 + Math.random()*35, t0);
+        mOsc.frequency.exponentialRampToValueAtTime(40 + Math.random()*15, t0+1.8);
         mGain.gain.setValueAtTime(0, t0);
-        mGain.gain.linearRampToValueAtTime(0.035, t0+0.2);
-        mGain.gain.exponentialRampToValueAtTime(0.0001, t0+1.3);
+        mGain.gain.linearRampToValueAtTime(0.038, t0+0.3);
+        mGain.gain.exponentialRampToValueAtTime(0.0001, t0+2.0);
         mOsc.connect(mGain); mGain.connect(a2.destination);
-        mOsc.start(t0); mOsc.stop(t0+1.4);
-      }, 3200 + Math.random()*1800);
+        mOsc.start(t0); mOsc.stop(t0+2.1);
+      }, 2800 + Math.random()*2000);
+
+      // Occasional jump-scare high stinger
+      stingerInterval = setInterval(()=>{
+        if(muted) return;
+        const a2 = ensureCtx(); if(!a2) return;
+        const t0 = a2.currentTime;
+        const sOsc = a2.createOscillator();
+        const sGain = a2.createGain();
+        sOsc.type = 'triangle';
+        sOsc.frequency.setValueAtTime(900 + Math.random()*300, t0);
+        sOsc.frequency.exponentialRampToValueAtTime(200, t0+0.4);
+        sGain.gain.setValueAtTime(0, t0);
+        sGain.gain.linearRampToValueAtTime(0.022, t0+0.02);
+        sGain.gain.exponentialRampToValueAtTime(0.0001, t0+0.45);
+        sOsc.connect(sGain); sGain.connect(a2.destination);
+        sOsc.start(t0); sOsc.stop(t0+0.5);
+      }, 6000 + Math.random()*8000);
     }
+
     function stopSiren(){
       if(sirenOsc){
-        try{ sirenOsc.stop(); sirenOsc2.stop(); sirenLfo.stop(); }catch(e){}
-        sirenOsc=null; sirenOsc2=null; sirenGain=null; sirenLfo=null;
+        try{ sirenOsc.stop(); sirenOsc2.stop(); sirenOsc3.stop(); sirenLfo.stop(); }catch(e){}
+        sirenOsc=null; sirenOsc2=null; sirenOsc3=null; sirenGain=null; sirenLfo=null;
       }
       if(moanInterval){ clearInterval(moanInterval); moanInterval=null; }
+      if(stingerInterval){ clearInterval(stingerInterval); stingerInterval=null; }
     }
 
     function frightenedHum(active){
-      // swap the creepy drone for a quicker, jittery tremolo while zombies flee —
-      // still unsettling, just higher and faster, like the threat is scrambling
       if(active){
         stopSiren();
         if(muted) return;
-        const ac = ensureCtx();
-        if(!ac) return;
+        const ac = ensureCtx(); if(!ac) return;
+        // Frantic ascending pulse while fleeing — panicked, quick
         sirenOsc = ac.createOscillator();
         sirenGain = ac.createGain();
         sirenLfo = ac.createOscillator();
         const lfoGain = ac.createGain();
-        sirenOsc.type='triangle';
-        sirenOsc.frequency.value = 180;
+        sirenOsc.type = 'triangle';
+        sirenOsc.frequency.value = 220;
         sirenLfo.type = 'square';
-        sirenLfo.frequency.value = 7;
-        lfoGain.gain.value = 0.012;
+        sirenLfo.frequency.value = 9; // fast panic rhythm
+        lfoGain.gain.value = 0.014;
         sirenLfo.connect(lfoGain);
         lfoGain.connect(sirenGain.gain);
         sirenGain.gain.value = 0.02;
@@ -740,56 +904,59 @@
       }
     }
 
-    // Adventurous ambient loop while Big Pikmin is active: a bright, bouncy
-    // major-key arpeggio sequencer for a heroic quest feeling.
     let bigPikminLoopTimer = null;
     function startBigPikminAmbient(){
       if(muted || bigPikminLoopTimer) return;
-      const pattern = [392, 494, 587, 494]; // G major-ish bounce
+      // Heroic but still slightly ominous minor-key rhythm
+      const pattern = [330, 392, 440, 392, 330, 277];
       let step = 0;
       function playStep(){
         if(muted) return;
-        const ac = ensureCtx();
-        if(!ac) return;
+        const ac = ensureCtx(); if(!ac) return;
         const t0 = ac.currentTime;
         const osc = ac.createOscillator();
         const gain = ac.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(pattern[step % pattern.length], t0);
-        gain.gain.setValueAtTime(0.045, t0);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t0+0.22);
+        gain.gain.setValueAtTime(0.05, t0);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0+0.2);
         osc.connect(gain); gain.connect(ac.destination);
-        osc.start(t0); osc.stop(t0+0.24);
+        osc.start(t0); osc.stop(t0+0.22);
         step++;
       }
       playStep();
-      bigPikminLoopTimer = setInterval(playStep, 180);
+      bigPikminLoopTimer = setInterval(playStep, 165);
     }
     function stopBigPikminAmbient(){
       if(bigPikminLoopTimer){ clearInterval(bigPikminLoopTimer); bigPikminLoopTimer=null; }
     }
 
-    return { dot, powerPellet, ghostEaten, death, startJingle, win, startSiren, stopSiren, frightenedHum,
-      bigPikmin, bigPikminEnd, swordSlash, startBigPikminAmbient, stopBigPikminAmbient,
-      get muted(){return muted;} };
+    return {
+      dot, powerPellet, ghostEaten, death, startJingle, win,
+      startSiren, stopSiren, frightenedHum,
+      bigPikmin, bigPikminEnd, swordSlash,
+      startBigPikminAmbient, stopBigPikminAmbient,
+      get muted(){return muted;}
+    };
   })();
 
   function updateLivesDisplay(){
     livesEl.innerHTML = '';
     for(let i=0;i<lives;i++){
       const s = document.createElement('span');
-      s.className='lives-pac';
+      s.className = 'lives-icon';
       livesEl.appendChild(s);
     }
   }
   updateLivesDisplay();
 
-  // ---------- Input ----------
+  // ── INPUT ─────────────────────────────────────────────────────
   const keyMap = {
     ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right',
     w:'up', s:'down', a:'left', d:'right',
     W:'up', S:'down', A:'left', D:'right'
   };
+
   window.addEventListener('keydown', e=>{
     if(keyMap[e.key]){
       pacman.nextDir = keyMap[e.key];
@@ -799,69 +966,50 @@
     }
   });
 
-  // ---------- Touch / mobile controls ----------
+  // Prevent ALL default touch behaviors on the body (no scroll)
+  document.body.addEventListener('touchstart', e=>e.preventDefault(), {passive:false});
+  document.body.addEventListener('touchmove', e=>e.preventDefault(), {passive:false});
+  document.body.addEventListener('touchend', e=>e.preventDefault(), {passive:false});
+
   function isTouchDevice(){
     return ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches;
   }
-  if(isTouchDevice()){
-    document.body.classList.add('touch-active');
+  const isTouch = isTouchDevice();
+  if(isTouch) document.body.classList.add('touch-active');
+
+  function setDir(dir){ pacman.nextDir = dir; }
+
+  // ── D-PAD BUTTONS ─────────────────────────────────────────────
+  function bindDpadBtn(id, dir){
+    const btn = document.getElementById(id);
+    if(!btn) return;
+    function press(e){
+      e.preventDefault();
+      setDir(dir);
+      btn.classList.add('pressed');
+    }
+    function release(e){
+      e.preventDefault();
+      btn.classList.remove('pressed');
+    }
+    btn.addEventListener('touchstart', press, {passive:false});
+    btn.addEventListener('touchend', release, {passive:false});
+    btn.addEventListener('mousedown', press);
+    btn.addEventListener('mouseup', release);
   }
+  bindDpadBtn('btnUp', 'up');
+  bindDpadBtn('btnDown', 'down');
+  bindDpadBtn('btnLeft', 'left');
+  bindDpadBtn('btnRight', 'right');
 
-  function setDir(dir){
-    pacman.nextDir = dir;
-  }
-
-  const pauseBtn = document.getElementById('pauseBtn');
-  pauseBtn.addEventListener('click', ()=>{ if(gameRunning) togglePause(); });
-  pauseBtn.addEventListener('touchstart', e=>{ e.preventDefault(); if(gameRunning) togglePause(); }, {passive:false});
-
-  const saveBtn = document.getElementById('saveBtn');
-  function saveScreenshot(){
-    // Composite the game canvas plus a title/score header onto an offscreen canvas,
-    // then trigger a download as a PNG. Works even mid-game since it just snapshots
-    // whatever is currently drawn.
-    const margin = 36;
-    const out = document.createElement('canvas');
-    out.width = canvas.width;
-    out.height = canvas.height + margin;
-    const octx = out.getContext('2d');
-
-    octx.fillStyle = '#000000';
-    octx.fillRect(0,0,out.width,margin);
-    octx.fillStyle = '#ffe600';
-    octx.font = 'bold 16px monospace';
-    octx.textAlign = 'left';
-    octx.fillText('PIKMIN VS ZOMBIES', 10, 22);
-    octx.fillStyle = '#ffd877';
-    octx.font = '13px monospace';
-    octx.textAlign = 'right';
-    octx.fillText(`Score: ${score}`, out.width-10, 22);
-    octx.drawImage(canvas, 0, margin);
-
-    out.toBlob(blob=>{
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `pikmin-vs-zombies-score-${score}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(()=>URL.revokeObjectURL(url), 1000);
-    });
-
-    saveBtn.classList.add('saved');
-    setTimeout(()=>saveBtn.classList.remove('saved'), 1200);
-  }
-  saveBtn.addEventListener('click', saveScreenshot);
-  saveBtn.addEventListener('touchstart', e=>{ e.preventDefault(); saveScreenshot(); }, {passive:false});
-
+  // ── SWIPE ON CANVAS ────────────────────────────────────────────
   const swipeHint = document.getElementById('swipeHint');
+  // hasSwipedOnce is intentionally NOT reset between lives — only reset on fullReset
   let hasSwipedOnce = false;
 
-  // swipe gestures directly on the canvas — the only touch control scheme now
   (function setupSwipe(){
     let touchStartX=0, touchStartY=0, touchActive=false;
-    const SWIPE_MIN = 18; // px threshold before a swipe registers (in CSS pixels)
+    const SWIPE_MIN = 14;
 
     canvas.addEventListener('touchstart', e=>{
       if(e.touches.length!==1) return;
@@ -882,28 +1030,67 @@
       }
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
-      e.preventDefault();
       if(!hasSwipedOnce){
         hasSwipedOnce = true;
         swipeHint.classList.remove('show');
       }
-    }, {passive:false});
+    }, {passive:true}); // passive ok since body handles prevention
 
     canvas.addEventListener('touchend', ()=>{ touchActive=false; });
   })();
 
+  // ── PAUSE / SAVE ──────────────────────────────────────────────
+  const pauseBtn = document.getElementById('pauseBtn');
+  pauseBtn.addEventListener('click', ()=>{ if(gameRunning) togglePause(); });
+  pauseBtn.addEventListener('touchstart', e=>{ e.stopPropagation(); if(gameRunning) togglePause(); }, {passive:true});
+
+  const saveBtn = document.getElementById('saveBtn');
+  function saveScreenshot(){
+    const margin = 36;
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height + margin;
+    const octx = out.getContext('2d');
+    octx.fillStyle = '#05080f';
+    octx.fillRect(0,0,out.width,margin);
+    octx.fillStyle = '#ffe600';
+    octx.font = 'bold 16px monospace';
+    octx.textAlign = 'left';
+    octx.fillText('PIKMIN VS ZOMBIES', 10, 22);
+    octx.fillStyle = '#ffd877';
+    octx.font = '13px monospace';
+    octx.textAlign = 'right';
+    octx.fillText(`Score: ${score}`, out.width-10, 22);
+    octx.drawImage(canvas, 0, margin);
+    out.toBlob(blob=>{
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pikmin-vs-zombies-${score}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    });
+    saveBtn.classList.add('saved');
+    setTimeout(()=>saveBtn.classList.remove('saved'), 1200);
+  }
+  saveBtn.addEventListener('click', saveScreenshot);
+  saveBtn.addEventListener('touchstart', e=>{ e.stopPropagation(); saveScreenshot(); }, {passive:true});
+
   function togglePause(){
     paused = !paused;
     if(paused){
-      overlayTitle.textContent='PAUSED';
-      overlayText.innerHTML='Press P to resume';
+      overlayTitle.textContent = 'PAUSED';
+      overlayText.innerHTML = 'Press P to resume<br>or tap the button';
+      startBtn.textContent = '▶ RESUME';
+      startBtn.style.display = '';
       overlay.classList.add('show');
-      startBtn.style.display='none';
       Sound.stopSiren();
       Sound.stopBigPikminAmbient();
     } else {
       overlay.classList.remove('show');
-      startBtn.style.display='';
+      startBtn.textContent = 'START';
       if(bigPikminTimer>0) Sound.startBigPikminAmbient();
       else if(frightTimer>0) Sound.frightenedHum(true);
       else Sound.startSiren();
@@ -912,6 +1099,7 @@
   }
 
   startBtn.addEventListener('click', ()=>{
+    if(paused){ togglePause(); return; }
     if(gameOverFlag || winFlag){
       fullReset();
       hasSwipedOnce = false;
@@ -920,19 +1108,18 @@
     gameRunning = true;
     levelStartGuard = Math.max(levelStartGuard, 60);
     Sound.startJingle();
-    if(!hasSwipedOnce){
+    // Show swipe hint for new players on touch devices
+    if(isTouch && !hasSwipedOnce){
       swipeHint.classList.add('show');
-      setTimeout(()=>{ swipeHint.classList.remove('show'); }, 4000);
+      setTimeout(()=>swipeHint.classList.remove('show'), 5000);
     }
     requestAnimationFrame(loop);
   });
 
-  // ---------- Movement helpers ----------
+  // ── MOVEMENT ──────────────────────────────────────────────────
   function canMove(col,row,dir){
     const d = DIRS[dir];
-    const targetCol = col + d.x;
-    const targetRow = row + d.y;
-    return !isWall(targetCol, targetRow);
+    return !isWall(col + d.x, row + d.y);
   }
 
   function wrapCol(col){
@@ -941,92 +1128,68 @@
     return col;
   }
 
-  // Pac-Man moves on a grid but with smooth pixel interpolation.
   function updatePacman(){
-    const tc = tileCenter(pacman.col,pacman.row);
+    const tc = tileCenter(pacman.col, pacman.row);
     const atCenterX = Math.abs(pacman.x-tc.x) < pacman.speed*0.6;
     const atCenterY = Math.abs(pacman.y-tc.y) < pacman.speed*0.6;
     const atCenter = atCenterX && atCenterY;
 
     if(atCenter){
       pacman.x = tc.x; pacman.y = tc.y;
-      // try to turn
-      if(canMove(pacman.col,pacman.row,pacman.nextDir)){
-        pacman.dir = pacman.nextDir;
-      }
-      if(!canMove(pacman.col,pacman.row,pacman.dir)){
-        pacman.moving=false;
+      if(canMove(pacman.col, pacman.row, pacman.nextDir)) pacman.dir = pacman.nextDir;
+      if(!canMove(pacman.col, pacman.row, pacman.dir)){
+        pacman.moving = false;
       } else {
-        pacman.moving=true;
+        pacman.moving = true;
         pacman.col = wrapCol(pacman.col + DIRS[pacman.dir].x);
         pacman.row += DIRS[pacman.dir].y;
       }
     }
 
     if(pacman.moving){
-      const target = tileCenter(pacman.col,pacman.row);
-      // handle tunnel wrap visually
+      const target = tileCenter(pacman.col, pacman.row);
       let dx = target.x - pacman.x;
-      if(Math.abs(dx) > canvas.width/2){ // wrapped
+      if(Math.abs(dx) > canvas.width/2){
         pacman.x = pacman.x < target.x ? canvas.width+TILE : -TILE;
         dx = target.x - pacman.x;
       }
       const dy = target.y - pacman.y;
-      const dist = Math.hypot(dx,dy);
-      if(dist <= pacman.speed){
-        pacman.x = target.x; pacman.y = target.y;
-      } else {
-        pacman.x += (dx/dist)*pacman.speed;
-        pacman.y += (dy/dist)*pacman.speed;
-      }
+      const dist = Math.hypot(dx, dy);
+      if(dist <= pacman.speed){ pacman.x = target.x; pacman.y = target.y; }
+      else { pacman.x += (dx/dist)*pacman.speed; pacman.y += (dy/dist)*pacman.speed; }
     }
 
-    // mouth animation
-    pacman.mouth += 0.18*pacman.mouthDir;
+    pacman.mouth += 0.18 * pacman.mouthDir;
     if(pacman.mouth>1){pacman.mouth=1; pacman.mouthDir=-1;}
     if(pacman.mouth<0){pacman.mouth=0; pacman.mouthDir=1;}
 
-    // eat dots
     const cellCol = Math.round((pacman.x-TILE/2)/TILE);
     const cellRow = Math.round((pacman.y-OFFSET_Y-TILE/2)/TILE);
     if(cellRow>=0 && cellRow<ROWS){
       const cc = wrapCol(cellCol);
       const cell = grid[cellRow][cc];
       if(cell===2){
-        grid[cellRow][cc]=0;
-        score += 10;
-        dotsRemaining--;
-        Sound.dot();
+        grid[cellRow][cc]=0; score+=10; dotsRemaining--; Sound.dot();
       } else if(cell===3){
-        grid[cellRow][cc]=0;
-        score += 50;
-        dotsRemaining--;
-        frightTimer = 360; // ~6s at 60fps
+        grid[cellRow][cc]=0; score+=50; dotsRemaining--;
+        frightTimer = 360;
         ghosts.forEach(g=>{ if(!g.eaten) g.frightened=true; });
-        Sound.powerPellet();
-        Sound.frightenedHum(true);
+        Sound.powerPellet(); Sound.frightenedHum(true);
       }
     }
-    if(dotsRemaining<=0){
-      winFlag = true;
-      endGame(true);
-    }
+    if(dotsRemaining<=0){ winFlag=true; endGame(true); }
 
-    // pick up Big Pikmin green flower if standing on an active spot
     const pickupCol = wrapCol(cellCol);
     bigPikminSpots.forEach(spot=>{
       if(spot.active && spot.col===pickupCol && spot.row===cellRow){
-        spot.active = false;
-        spot.cooldown = BIG_PIKMIN_RESPAWN_DELAY;
-        bigPikminTimer = BIG_PIKMIN_DURATION;
-        Sound.bigPikmin();
-        Sound.stopSiren();
-        Sound.startBigPikminAmbient();
+        spot.active=false; spot.cooldown=BIG_PIKMIN_RESPAWN_DELAY;
+        bigPikminTimer=BIG_PIKMIN_DURATION;
+        Sound.bigPikmin(); Sound.stopSiren(); Sound.startBigPikminAmbient();
       }
     });
   }
 
-  // ---------- Ghost AI ----------
+  // ── GHOST AI ──────────────────────────────────────────────────
   function ghostTileColRow(g){
     return {
       col: wrapCol(Math.round((g.x-TILE/2)/TILE)),
@@ -1036,16 +1199,11 @@
 
   function chooseGhostDir(g, target){
     const {col,row} = ghostTileColRow(g);
-    const opts = ['up','down','left','right'].filter(d=>{
-      // forbid reversing unless it's the only option
-      return canMove(col,row,d);
-    });
+    const opts = ['up','down','left','right'].filter(d=>canMove(col,row,d));
     if(opts.length===0) return g.dir;
-    // remove reverse of current dir if other options exist
     const reverse = {up:'down',down:'up',left:'right',right:'left'}[g.dir];
     let filtered = opts.filter(d=>d!==reverse);
     if(filtered.length===0) filtered = opts;
-
     let best=filtered[0], bestDist=Infinity;
     filtered.forEach(d=>{
       const nd = DIRS[d];
@@ -1063,162 +1221,205 @@
     if(atCenter){
       g.x=tc.x; g.y=tc.y;
       const {col,row} = ghostTileColRow(g);
-
       let target;
-      if(g.eaten){
-        target = {col:g.homeCol, row:g.homeRow};
-      } else if(g.frightened){
-        target = {col: Math.random()*COLS|0, row: Math.random()*ROWS|0};
-      } else {
-        target = {col: pacman.col, row: pacman.row};
-      }
-      g.dir = chooseGhostDir(g, target);
-      const d = DIRS[g.dir];
-      // move to next tile center reference
-      g._nextCol = wrapCol(col+d.x);
-      g._nextRow = row+d.y;
+      if(g.eaten) target={col:g.homeCol, row:g.homeRow};
+      else if(g.frightened) target={col:Math.random()*COLS|0, row:Math.random()*ROWS|0};
+      else target={col:pacman.col, row:pacman.row};
+      g.dir=chooseGhostDir(g, target);
+      const d=DIRS[g.dir];
+      g._nextCol=wrapCol(col+d.x);
+      g._nextRow=row+d.y;
     }
 
-    const targetCenter = tileCenter(g._nextCol ?? ghostTileColRow(g).col, g._nextRow ?? ghostTileColRow(g).row);
-    let dx = targetCenter.x - g.x;
-    if(Math.abs(dx) > canvas.width/2){
-      g.x = g.x < targetCenter.x ? canvas.width+TILE : -TILE;
-      dx = targetCenter.x - g.x;
+    const targetCenter=tileCenter(g._nextCol??ghostTileColRow(g).col, g._nextRow??ghostTileColRow(g).row);
+    let dx=targetCenter.x-g.x;
+    if(Math.abs(dx)>canvas.width/2){
+      g.x=g.x<targetCenter.x?canvas.width+TILE:-TILE;
+      dx=targetCenter.x-g.x;
     }
-    const dy = targetCenter.y - g.y;
-    const dist = Math.hypot(dx,dy);
-    const spd = g.eaten ? g.speed*2 : (g.frightened ? g.speed*0.6 : g.speed);
-    if(dist<=spd){
-      g.x=targetCenter.x; g.y=targetCenter.y;
-    } else {
-      g.x += (dx/dist)*spd;
-      g.y += (dy/dist)*spd;
-    }
+    const dy=targetCenter.y-g.y;
+    const dist=Math.hypot(dx,dy);
+    const spd=g.eaten?g.speed*2:(g.frightened?g.speed*0.6:g.speed);
+    if(dist<=spd){g.x=targetCenter.x; g.y=targetCenter.y;}
+    else{g.x+=(dx/dist)*spd; g.y+=(dy/dist)*spd;}
 
     if(g.eaten){
-      const home = tileCenter(g.homeCol,g.homeRow);
-      if(Math.abs(g.x-home.x)<2 && Math.abs(g.y-home.y)<2){
-        g.eaten=false;
-        g.frightened=false;
+      const home=tileCenter(g.homeCol,g.homeRow);
+      if(Math.abs(g.x-home.x)<2&&Math.abs(g.y-home.y)<2){
+        g.eaten=false; g.frightened=false;
       }
     }
-  }
-
-  function collide(a,b,r){
-    return Math.hypot(a.x-b.x,a.y-b.y) < r;
   }
 
   function checkCollisions(){
     ghosts.forEach(g=>{
-      if(collide(pacman,g,14)){
+      if(Math.hypot(pacman.x-g.x, pacman.y-g.y) < 14){
         if(bigPikminTimer>0 && !g.eaten){
-          // Big Pikmin's sword kills zombies outright, frightened or not
-          g.eaten=true;
-          g.frightened=false;
-          score += 150;
-          Sound.swordSlash();
+          g.eaten=true; g.frightened=false; score+=150; Sound.swordSlash();
         } else if(g.frightened && !g.eaten){
-          g.eaten=true;
-          g.frightened=false;
-          score += 200;
-          Sound.ghostEaten();
+          g.eaten=true; g.frightened=false; score+=200; Sound.ghostEaten();
         } else if(!g.eaten){
-          Sound.death();
-          loseLife();
+          Sound.death(); loseLife();
         }
       }
     });
   }
 
   function loseLife(){
-    Sound.stopSiren();
-    Sound.stopBigPikminAmbient();
+    Sound.stopSiren(); Sound.stopBigPikminAmbient();
     lives--;
     updateLivesDisplay();
-    if(lives<=0){
-      endGame(false);
-    } else {
-      resetPositions();
-      levelStartGuard = 60;
-    }
+    if(lives<=0){ endGame(false); }
+    else { resetPositions(); levelStartGuard=90; }
   }
 
   function resetPositions(){
     const c = tileCenter(14,19);
-    pacman.x=c.x; pacman.y=c.y; pacman.col=14; pacman.row=21;
+    pacman.x=c.x; pacman.y=c.y; pacman.col=14; pacman.row=19;
     pacman.dir='left'; pacman.nextDir='left'; pacman.moving=false;
     resetGhosts();
-    frightTimer=0;
-    bigPikminTimer=0;
+    frightTimer=0; bigPikminTimer=0;
+    // DO NOT reset hasSwipedOnce here — swipe hint stays gone after first swipe
   }
 
   function endGame(won){
-    gameRunning=false;
-    gameOverFlag = !won;
-    winFlag = won;
-    Sound.stopSiren();
-    Sound.stopBigPikminAmbient();
+    gameRunning=false; gameOverFlag=!won; winFlag=won;
+    Sound.stopSiren(); Sound.stopBigPikminAmbient();
     if(won) Sound.win();
     if(score>highScore){
       highScore=score;
       localStorage.setItem('pacman_high', String(highScore));
-      highEl.textContent = highScore;
+      highEl.textContent=highScore;
     }
-    overlayTitle.textContent = won ? 'YOU WIN!' : 'GAME OVER';
-    overlayText.innerHTML = `Score: ${score}<br>${won? 'All dots cleared!' : 'Better luck next time.'}`;
-    startBtn.textContent = 'PLAY AGAIN';
+    overlayTitle.textContent = won ? '🌸 YOU WIN!' : '💀 GAME OVER';
+    overlayText.innerHTML = `Score: ${score}<br>${won?'All dots consumed!':'The zombies got you...'}`;
+    startBtn.textContent='▶ PLAY AGAIN';
     startBtn.style.display='';
     overlay.classList.add('show');
   }
 
   function fullReset(){
-    buildGrid();
-    countDots();
+    buildGrid(); countDots();
     score=0; lives=3; gameOverFlag=false; winFlag=false;
     scoreEl.textContent='0';
     updateLivesDisplay();
     resetPositions();
-    bigPikminTimer = 0;
-    bigPikminSpots.forEach(spot=>{ spot.active=true; spot.cooldown=0; });
+    bigPikminTimer=0;
+    bigPikminSpots.forEach(s=>{ s.active=true; s.cooldown=0; });
     bigPikminBanner.classList.remove('show');
-    startBtn.textContent='START';
+    startBtn.textContent='▶ START';
   }
 
-  // ---------- Rendering ----------
+  // ── 3D RENDERING ──────────────────────────────────────────────
+  function getCss(v){
+    return getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  }
+
+  // Pre-cache gradient canvas for walls (3D extruded look)
+  function draw3DWall(x, y, w, h){
+    const depth = 4;
+    // Top face (lighter)
+    ctx.fillStyle = '#d4612e';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x+w, y);
+    ctx.lineTo(x+w-depth, y+depth);
+    ctx.lineTo(x+depth, y+depth);
+    ctx.closePath();
+    ctx.fill();
+
+    // Right face (darker)
+    ctx.fillStyle = '#4a1a08';
+    ctx.beginPath();
+    ctx.moveTo(x+w, y);
+    ctx.lineTo(x+w, y+h);
+    ctx.lineTo(x+w-depth, y+h-depth);
+    ctx.lineTo(x+w-depth, y+depth);
+    ctx.closePath();
+    ctx.fill();
+
+    // Main front face
+    const grad = ctx.createLinearGradient(x+depth, y+depth, x+w-depth, y+h-depth);
+    grad.addColorStop(0, '#a84020');
+    grad.addColorStop(0.5, '#8b3a1a');
+    grad.addColorStop(1, '#5a2210');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x+depth, y+depth, w-depth*2, h-depth*2);
+
+    // Inner glow edge
+    ctx.strokeStyle = 'rgba(224,112,58,0.4)';
+    ctx.lineWidth = 0.7;
+    ctx.strokeRect(x+depth, y+depth, w-depth*2, h-depth*2);
+
+    // Left face shadow
+    ctx.fillStyle = '#3a1208';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, y+h);
+    ctx.lineTo(x+depth, y+h-depth);
+    ctx.lineTo(x+depth, y+depth);
+    ctx.closePath();
+    ctx.fill();
+
+    // Bottom face
+    ctx.fillStyle = '#2a0c04';
+    ctx.beginPath();
+    ctx.moveTo(x, y+h);
+    ctx.lineTo(x+w, y+h);
+    ctx.lineTo(x+w-depth, y+h-depth);
+    ctx.lineTo(x+depth, y+h-depth);
+    ctx.closePath();
+    ctx.fill();
+  }
+
   function drawMaze(){
-    ctx.clearRect(0,0,canvas.width,canvas.height);
+    // Dark background with subtle texture
+    ctx.fillStyle = '#050810';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle floor grid
+    ctx.strokeStyle = 'rgba(30,50,80,0.3)';
+    ctx.lineWidth = 0.5;
+    for(let r=0;r<ROWS;r++){
+      for(let c=0;c<COLS;c++){
+        if(grid[r][c]!==1){
+          ctx.strokeRect(c*TILE+0.5, r*TILE+OFFSET_Y+0.5, TILE-1, TILE-1);
+        }
+      }
+    }
+
     for(let r=0;r<ROWS;r++){
       for(let c=0;c<COLS;c++){
         const v = grid[r][c];
         const x = c*TILE, y = r*TILE+OFFSET_Y;
         if(v===1){
-          ctx.fillStyle = getCss('--wall');
-          ctx.fillRect(x+2,y+2,TILE-4,TILE-4);
-          ctx.strokeStyle = getCss('--wall-glow');
-          ctx.lineWidth=1;
-          ctx.strokeRect(x+2,y+2,TILE-4,TILE-4);
+          draw3DWall(x, y, TILE, TILE);
         } else if(v===2){
-          drawFlower(x+TILE/2, y+TILE/2, 3.4, getCss('--pellet'), getCss('--flower-center'));
+          drawFlower(x+TILE/2, y+TILE/2, 3.2, getCss('--pellet'), getCss('--flower-center'));
         } else if(v===3){
-          const pulse = 1 + Math.sin(Date.now()/150)*0.18;
+          const pulse = 1 + Math.sin(Date.now()/150)*0.22;
+          ctx.save();
+          ctx.shadowColor = getCss('--pellet');
+          ctx.shadowBlur = 8;
           drawFlower(x+TILE/2, y+TILE/2, 7*pulse, getCss('--pellet'), getCss('--flower-center'));
+          ctx.restore();
         }
       }
     }
-    // green flowers for the Big Pikmin power-up, drawn with a glow so they read as special
+
+    // Big Pikmin green flowers
     bigPikminSpots.forEach(spot=>{
       if(!spot.active) return;
       const cx = spot.col*TILE+TILE/2, cy = spot.row*TILE+OFFSET_Y+TILE/2;
-      const pulse = 1 + Math.sin(Date.now()/200)*0.22;
+      const pulse = 1 + Math.sin(Date.now()/200)*0.25;
       ctx.save();
       ctx.shadowColor = getCss('--green-flower');
-      ctx.shadowBlur = 10;
-      drawFlower(cx, cy, 7.6*pulse, getCss('--green-flower'), getCss('--green-flower-center'));
+      ctx.shadowBlur = 16;
+      drawFlower(cx, cy, 7.8*pulse, getCss('--green-flower'), getCss('--green-flower-center'));
       ctx.restore();
     });
   }
 
-  // small 5-petal flower used for dots and (at larger scale) power pellets
   function drawFlower(cx, cy, r, petalColor, centerColor){
     const petals = 5;
     ctx.save();
@@ -1240,48 +1441,50 @@
     ctx.restore();
   }
 
-  function getCss(varName){
-    return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
-  }
-
   function drawPikmin(){
     const dir = pacman.dir;
-    // walk-bob driven by the same oscillating "mouth" value already used for animation timing
-    const bob = Math.sin(pacman.mouth*Math.PI) * 1.6;
-    const leafSway = Math.sin(pacman.mouth*Math.PI) * 0.18;
+    const bob = Math.sin(pacman.mouth*Math.PI) * 1.8;
+    const leafSway = Math.sin(pacman.mouth*Math.PI) * 0.2;
     const facing = {right:1, left:-1, up:0, down:0}[dir];
-    const flipY = dir === 'up';
-    const isBig = bigPikminTimer > 0;
-    const BASE_SCALE = 1.25; // overall sprite size bump for the more compact maze
-    const bigScale = (isBig ? 1.55 : 1) * BASE_SCALE;
+    const flipY = dir==='up';
+    const isBig = bigPikminTimer>0;
+    const BASE_SCALE = 1.3;
+    const bigScale = (isBig?1.55:1) * BASE_SCALE;
 
     ctx.save();
     ctx.translate(pacman.x, pacman.y + bob*0.3);
 
     if(isBig){
-      // glowing aura around the transformed Pikmin
-      const glowPulse = 1 + Math.sin(Date.now()/120)*0.15;
-      ctx.save();
-      ctx.globalAlpha = 0.35;
-      ctx.fillStyle = getCss('--green-flower');
-      ctx.beginPath();
-      ctx.arc(0, 0, 14*glowPulse*BASE_SCALE, 0, Math.PI*2);
-      ctx.fill();
-      ctx.restore();
+      const gp = 1 + Math.sin(Date.now()/100)*0.18;
+      // Outer glow rings (3D aura effect)
+      [0.5, 0.3, 0.15].forEach((alpha, i)=>{
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = getCss('--green-flower');
+        ctx.beginPath();
+        ctx.arc(0, 0, (18-i*2)*gp*BASE_SCALE, 0, Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+      });
     }
     ctx.scale(bigScale, bigScale);
 
-    // little feet (only visible front-on or to the side, bob opposite the body)
+    // Shadow beneath
+    ctx.save();
+    ctx.globalAlpha = 0.25;
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.ellipse(1, 9, 7, 3, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+
+    // Feet
     ctx.fillStyle = '#a8341f';
     const footBob = -bob*0.5;
-    ctx.beginPath();
-    ctx.ellipse(-3.2, 7.5+footBob, 2.4, 1.6, 0, 0, Math.PI*2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(3.2, 7.5-footBob, 2.4, 1.6, 0, 0, Math.PI*2);
-    ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-3.2, 7.5+footBob, 2.4, 1.6, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(3.2, 7.5-footBob, 2.4, 1.6, 0, 0, Math.PI*2); ctx.fill();
 
-    // body (squashed slightly with the bob for a soft bounce)
+    // Body
     const squash = 1 - Math.abs(bob)*0.03;
     ctx.save();
     ctx.scale(1, squash);
@@ -1293,40 +1496,39 @@
     ctx.beginPath();
     ctx.ellipse(0, 1, 7.6, 7, 0, 0, Math.PI*2);
     ctx.fill();
+    // 3D specular highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.15)';
+    ctx.beginPath();
+    ctx.ellipse(-2, -2, 3, 2, -0.4, 0, Math.PI*2);
+    ctx.fill();
     ctx.restore();
 
-    // head/nose bump in the facing direction
-    if(facing !== 0){
+    if(facing!==0){
       ctx.fillStyle = getCss('--pikmin-belly');
       ctx.beginPath();
       ctx.ellipse(facing*5, 0, 3.2, 2.6, 0, 0, Math.PI*2);
       ctx.fill();
     }
 
-    // eyes: big, round, white with black pupils — shift slightly with facing direction
     const eyeDX = facing*1.6;
     const eyeDY = flipY ? -1.5 : 0.5;
     [-3, 3].forEach(side=>{
       ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.arc(side*0.9 + eyeDX*0.3, -1+eyeDY, 2.3, 0, Math.PI*2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(side*0.9+eyeDX*0.3, -1+eyeDY, 2.4, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = '#111';
-      ctx.beginPath();
-      ctx.arc(side*0.9 + eyeDX, -1+eyeDY, 1.15, 0, Math.PI*2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(side*0.9+eyeDX, -1+eyeDY, 1.2, 0, Math.PI*2); ctx.fill();
+      // Eye shine
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.beginPath(); ctx.arc(side*0.9+eyeDX-0.5, -1.5+eyeDY, 0.5, 0, Math.PI*2); ctx.fill();
     });
 
-    // stem on top of the head
+    // Stem
     ctx.strokeStyle = getCss('--pikmin-stem');
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.8;
     ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(0, -6.5);
-    ctx.lineTo(leafSway*4, -10.5);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -6.5); ctx.lineTo(leafSway*4, -10.5); ctx.stroke();
 
-    // single leaf, swaying gently as it walks
+    // Leaf
     ctx.save();
     ctx.translate(leafSway*4, -10.5);
     ctx.rotate(leafSway*0.6);
@@ -1335,184 +1537,132 @@
     leafGrad.addColorStop(1, getCss('--pikmin-leaf'));
     ctx.fillStyle = leafGrad;
     ctx.beginPath();
-    ctx.moveTo(0,0);
-    ctx.quadraticCurveTo(-6,-3, -1,-7);
-    ctx.quadraticCurveTo(5,-5, 0,0);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(0,0); ctx.quadraticCurveTo(-6,-3,-1,-7); ctx.quadraticCurveTo(5,-5,0,0);
+    ctx.closePath(); ctx.fill();
     ctx.restore();
 
     if(isBig){
-      // sword held out in the direction of travel (diagonal pose for up/down)
       const swordAngle = {right:-0.55, left:Math.PI+0.55, up:-Math.PI/2-0.4, down:Math.PI/2+0.4}[dir];
       ctx.save();
       ctx.rotate(swordAngle);
       ctx.translate(8, 0);
-      // hilt
-      ctx.strokeStyle = getCss('--sword-hilt');
-      ctx.lineWidth = 1.8;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(0,0);
-      ctx.lineTo(2.5,0);
-      ctx.stroke();
-      // crossguard
-      ctx.beginPath();
-      ctx.moveTo(2.5,-1.5);
-      ctx.lineTo(2.5,1.5);
-      ctx.stroke();
-      // blade
+      // Blade glow
+      ctx.save();
+      ctx.shadowColor = 'rgba(200,230,255,0.8)';
+      ctx.shadowBlur = 8;
       const bladeGrad = ctx.createLinearGradient(2.5,0,11,0);
       bladeGrad.addColorStop(0, getCss('--sword-blade'));
       bladeGrad.addColorStop(1, '#ffffff');
       ctx.fillStyle = bladeGrad;
       ctx.beginPath();
-      ctx.moveTo(2.5,-0.9);
-      ctx.lineTo(10.5,0);
-      ctx.lineTo(2.5,0.9);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(2.5,-0.9); ctx.lineTo(10.5,0); ctx.lineTo(2.5,0.9);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+      // Hilt
+      ctx.strokeStyle = getCss('--sword-hilt');
+      ctx.lineWidth = 2; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(2.5,0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(2.5,-2); ctx.lineTo(2.5,2); ctx.stroke();
       ctx.restore();
     }
-
     ctx.restore();
   }
 
   function drawZombie(g){
     ctx.save();
-    ctx.translate(g.x,g.y);
-    ctx.scale(1.25, 1.25); // overall sprite size bump matching the more compact maze
+    ctx.translate(g.x, g.y);
+    ctx.scale(1.3, 1.3);
 
-    const t = Date.now()/220 + (g.col||0)*1.7; // per-zombie phase offset
-    const shamble = Math.sin(t); // -1..1 shuffle cycle
-    const lurch = shamble * 0.05; // body tilt while shuffling
+    const t = Date.now()/220 + (g.col||0)*1.7;
+    const shamble = Math.sin(t);
+    const lurch = shamble*0.05;
 
     let bodyColor, shirtColor;
     if(g.eaten){
-      bodyColor = 'rgba(220,225,210,0.3)';
-      shirtColor = 'rgba(220,225,210,0.2)';
+      bodyColor='rgba(220,225,210,0.3)'; shirtColor='rgba(220,225,210,0.2)';
     } else if(g.frightened){
-      bodyColor = (frightTimer<90 && Math.floor(frightTimer/10)%2===0) ? '#e8e4d0' : '#3a4a55';
-      shirtColor = bodyColor;
+      bodyColor=(frightTimer<90&&Math.floor(frightTimer/10)%2===0)?'#e8e4d0':'#3a4a55';
+      shirtColor=bodyColor;
     } else {
-      bodyColor = getCss(g.color);
-      shirtColor = getCss('--zombie-tatter');
+      bodyColor=getCss(g.color); shirtColor=getCss('--zombie-tatter');
     }
 
     if(!g.eaten){
-      ctx.save();
-      ctx.rotate(lurch);
+      ctx.save(); ctx.rotate(lurch);
 
-      // legs: stumpy, alternating shuffle (no real knee bend, just a dead stagger)
-      ctx.fillStyle = shirtColor;
-      const legSwing = shamble*2.2;
+      // Shadow
+      ctx.save(); ctx.globalAlpha=0.2; ctx.fillStyle='#000';
+      ctx.beginPath(); ctx.ellipse(0, 10, 7, 3, 0, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+
+      // Legs
+      ctx.fillStyle=shirtColor;
+      const legSwing=shamble*2.2;
       ctx.fillRect(-4.5, 5+Math.max(0,legSwing*0.4), 3, 6-Math.max(0,legSwing*0.4));
       ctx.fillRect(1.5, 5+Math.max(0,-legSwing*0.4), 3, 6-Math.max(0,-legSwing*0.4));
 
-      // torso: torn shirt, slightly wider at shoulders
-      const torsoGrad = ctx.createLinearGradient(0,-3,0,6);
+      // Torso
+      const torsoGrad=ctx.createLinearGradient(0,-3,0,6);
       torsoGrad.addColorStop(0, shirtColor);
-      torsoGrad.addColorStop(1, 'rgba(0,0,0,0.25)');
-      ctx.fillStyle = torsoGrad;
+      torsoGrad.addColorStop(1,'rgba(0,0,0,0.25)');
+      ctx.fillStyle=torsoGrad;
       ctx.beginPath();
-      ctx.moveTo(-6,-3);
-      ctx.lineTo(6,-3);
-      ctx.lineTo(5,4);
-      // ragged torn hem along the bottom of the shirt
-      ctx.lineTo(3,2.5);
-      ctx.lineTo(1.2,5);
-      ctx.lineTo(-1,2.8);
-      ctx.lineTo(-3,5.5);
-      ctx.lineTo(-5,2.8);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(-6,-3); ctx.lineTo(6,-3); ctx.lineTo(5,4);
+      ctx.lineTo(3,2.5); ctx.lineTo(1.2,5); ctx.lineTo(-1,2.8);
+      ctx.lineTo(-3,5.5); ctx.lineTo(-5,2.8); ctx.closePath(); ctx.fill();
 
-      // dangling, loose-jointed arms that swing opposite the legs
-      ctx.strokeStyle = bodyColor;
-      ctx.lineWidth = 2.6;
-      ctx.lineCap = 'round';
-      const armSwing = -shamble*3.5;
-      ctx.beginPath();
-      ctx.moveTo(-6,-2);
-      ctx.lineTo(-8.5, 3+armSwing*0.3);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(6,-2);
-      ctx.lineTo(8.5, 3-armSwing*0.3);
-      ctx.stroke();
+      // Arms
+      ctx.strokeStyle=bodyColor; ctx.lineWidth=2.6; ctx.lineCap='round';
+      const armSwing=-shamble*3.5;
+      ctx.beginPath(); ctx.moveTo(-6,-2); ctx.lineTo(-8.5,3+armSwing*0.3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(6,-2); ctx.lineTo(8.5,3-armSwing*0.3); ctx.stroke();
 
-      // head
-      ctx.fillStyle = bodyColor;
-      ctx.beginPath();
-      ctx.arc(0,-8,5.5,0,Math.PI*2);
-      ctx.fill();
+      // Head
+      ctx.fillStyle=bodyColor;
+      ctx.beginPath(); ctx.arc(0,-8,5.5,0,Math.PI*2); ctx.fill();
+      // 3D specular on head
+      ctx.fillStyle='rgba(255,255,255,0.1)';
+      ctx.beginPath(); ctx.ellipse(-1.5,-10,2.5,1.5,-0.3,0,Math.PI*2); ctx.fill();
 
-      // grimy shading on one side of the head for a decayed look
-      ctx.fillStyle = 'rgba(0,0,0,0.18)';
-      ctx.beginPath();
-      ctx.arc(0,-8,5.5,Math.PI*0.55,Math.PI*1.05);
-      ctx.closePath();
-      ctx.fill();
+      ctx.fillStyle='rgba(0,0,0,0.18)';
+      ctx.beginPath(); ctx.arc(0,-8,5.5,Math.PI*0.55,Math.PI*1.05); ctx.closePath(); ctx.fill();
 
-      // messy hair tufts on top of the head
-      ctx.fillStyle = getCss('--zombie-tatter');
+      // Hair
+      ctx.fillStyle=getCss('--zombie-tatter');
       [[-3.2,-12.5],[-0.8,-13.5],[1.6,-13.2],[3.6,-11.8]].forEach(([hx,hy])=>{
-        ctx.beginPath();
-        ctx.moveTo(hx,hy+2.5);
-        ctx.lineTo(hx-0.8,hy);
-        ctx.lineTo(hx+1.1,hy+2.1);
-        ctx.closePath();
-        ctx.fill();
+        ctx.beginPath(); ctx.moveTo(hx,hy+2.5); ctx.lineTo(hx-0.8,hy); ctx.lineTo(hx+1.1,hy+2.1);
+        ctx.closePath(); ctx.fill();
       });
-
       ctx.restore();
 
-      // face: uneven, droopy eyes — one half-lidded, a decayed gash, downturned mouth
-      const headTilt = lurch;
-      ctx.save();
-      ctx.rotate(headTilt);
-      const dx = {up:0,down:0,left:-1,right:1}[g.dir]*0.9;
-      const dy = {up:-1,down:1,left:0,right:0}[g.dir]*0.9;
-
-      ctx.fillStyle = g.frightened ? '#1a2230' : '#d8d4b8';
+      const headTilt=lurch;
+      ctx.save(); ctx.rotate(headTilt);
+      const dx={up:0,down:0,left:-1,right:1}[g.dir]*0.9;
+      const dy={up:-1,down:1,left:0,right:0}[g.dir]*0.9;
+      ctx.fillStyle=g.frightened?'#1a2230':'#d8d4b8';
       ctx.beginPath(); ctx.ellipse(-2.2,-8.5,1.7,1.4,0,0,Math.PI*2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(2.2,-8.8,1.5,1.05,-0.15,0,Math.PI*2); ctx.fill();
-
-      ctx.fillStyle = g.frightened ? '#e8e4d0' : '#5a2a1a';
+      ctx.fillStyle=g.frightened?'#e8e4d0':'#5a2a1a';
       ctx.beginPath(); ctx.arc(-2.2+dx,-8.5+dy,0.85,0,Math.PI*2); ctx.fill();
       ctx.beginPath(); ctx.arc(2.2+dx*0.8,-8.8+dy*0.8,0.7,0,Math.PI*2); ctx.fill();
-
-      // torn gash / stitch mark for grim texture
-      ctx.strokeStyle = 'rgba(40,20,10,0.55)';
-      ctx.lineWidth = 0.7;
-      ctx.beginPath();
-      ctx.moveTo(-1.5,-10.5);
-      ctx.lineTo(0.5,-9.5);
-      ctx.lineTo(-1,-8.5);
-      ctx.stroke();
-
-      // downturned mouth
+      ctx.strokeStyle='rgba(40,20,10,0.55)'; ctx.lineWidth=0.7;
+      ctx.beginPath(); ctx.moveTo(-1.5,-10.5); ctx.lineTo(0.5,-9.5); ctx.lineTo(-1,-8.5); ctx.stroke();
       if(!g.frightened){
-        ctx.strokeStyle = getCss('--zombie-mouth');
-        ctx.lineWidth = 0.9;
-        ctx.beginPath();
-        ctx.moveTo(-1.8, -5.8);
-        ctx.quadraticCurveTo(0, -4.4, 1.8, -5.6);
-        ctx.stroke();
+        ctx.strokeStyle=getCss('--zombie-mouth'); ctx.lineWidth=0.9;
+        ctx.beginPath(); ctx.moveTo(-1.8,-5.8); ctx.quadraticCurveTo(0,-4.4,1.8,-5.6); ctx.stroke();
       }
       ctx.restore();
     } else {
-      // eaten: just a faint pair of drifting eyes, like a departed spirit
-      ctx.fillStyle = bodyColor;
-      const dx = {up:0,down:0,left:-1,right:1}[g.dir]*1.2;
-      const dy = {up:-1,down:1,left:0,right:0}[g.dir]*1.2;
+      ctx.fillStyle=bodyColor;
+      const dx={up:0,down:0,left:-1,right:1}[g.dir]*1.2;
+      const dy={up:-1,down:1,left:0,right:0}[g.dir]*1.2;
       ctx.beginPath(); ctx.arc(-3+dx,-3+dy,1.8,0,Math.PI*2); ctx.fill();
       ctx.beginPath(); ctx.arc(3+dx,-3+dy,1.8,0,Math.PI*2); ctx.fill();
     }
     ctx.restore();
   }
 
-  // ---------- Main loop ----------
+  // ── MAIN LOOP ─────────────────────────────────────────────────
   function loop(){
     if(!gameRunning || paused) return;
 
@@ -1534,8 +1684,7 @@
       if(bigPikminTimer>0){
         bigPikminTimer--;
         if(bigPikminTimer===0){
-          Sound.bigPikminEnd();
-          Sound.stopBigPikminAmbient();
+          Sound.bigPikminEnd(); Sound.stopBigPikminAmbient();
           if(frightTimer>0) Sound.frightenedHum(true);
           else Sound.startSiren();
         }
@@ -1543,7 +1692,7 @@
       bigPikminSpots.forEach(spot=>{
         if(!spot.active && spot.cooldown>0){
           spot.cooldown--;
-          if(spot.cooldown===0) spot.active = true;
+          if(spot.cooldown===0) spot.active=true;
         }
       });
     }
@@ -1563,7 +1712,7 @@
     if(gameRunning) requestAnimationFrame(loop);
   }
 
-  // initial paint behind overlay
+  // Initial paint
   drawMaze();
   ghosts.forEach(drawZombie);
   drawPikmin();
