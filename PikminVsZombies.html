@@ -418,7 +418,6 @@
     </div>
   </div>
 
-  <!-- D-PAD (touch only) -->
   <div id="dpadArea">
     <div id="dpad">
       <div></div>
@@ -779,7 +778,6 @@
     }
 
     // ── CINEMATIC HORROR AMBIENT MUSIC ────────────────────────
-    // Deep rumbling bass + high dissonant overtones + random stingers
     let sirenOsc=null, sirenOsc2=null, sirenOsc3=null;
     let sirenGain=null, sirenLfo=null, moanInterval=null, stingerInterval=null;
 
@@ -788,7 +786,7 @@
       const ac = ensureCtx();
       if(!ac) return;
 
-      // Sub-bass rumble (very low, felt more than heard)
+      // Sub-bass rumble
       sirenOsc = ac.createOscillator();
       sirenOsc.type = 'sawtooth';
       sirenOsc.frequency.value = 38;
@@ -796,12 +794,12 @@
       // Mid-range dissonant second
       sirenOsc2 = ac.createOscillator();
       sirenOsc2.type = 'sawtooth';
-      sirenOsc2.frequency.value = 57; // tritone-ish — the "devil's interval"
+      sirenOsc2.frequency.value = 57; 
 
       // High eerie harmonic
       sirenOsc3 = ac.createOscillator();
       sirenOsc3.type = 'triangle';
-      sirenOsc3.frequency.value = 228; // 6x the root, slightly sharp for unease
+      sirenOsc3.frequency.value = 228; 
 
       sirenGain = ac.createGain();
       sirenGain.gain.value = 0.028;
@@ -809,7 +807,7 @@
       // Slow pulse LFO — heartbeat-like
       sirenLfo = ac.createOscillator();
       sirenLfo.type = 'sine';
-      sirenLfo.frequency.value = 0.6; // ~36bpm, slow heartbeat
+      sirenLfo.frequency.value = 0.6; 
       const lfoGain = ac.createGain();
       lfoGain.gain.value = 0.01;
       sirenLfo.connect(lfoGain);
@@ -837,7 +835,6 @@
         if(muted) return;
         const a2 = ensureCtx(); if(!a2) return;
         const t0 = a2.currentTime;
-        // Low zombie groan — descends like a dying breath
         const mOsc = a2.createOscillator();
         const mGain = a2.createGain();
         mOsc.type = 'sawtooth';
@@ -882,7 +879,6 @@
         stopSiren();
         if(muted) return;
         const ac = ensureCtx(); if(!ac) return;
-        // Frantic ascending pulse while fleeing — panicked, quick
         sirenOsc = ac.createOscillator();
         sirenGain = ac.createGain();
         sirenLfo = ac.createOscillator();
@@ -890,7 +886,7 @@
         sirenOsc.type = 'triangle';
         sirenOsc.frequency.value = 220;
         sirenLfo.type = 'square';
-        sirenLfo.frequency.value = 9; // fast panic rhythm
+        sirenLfo.frequency.value = 9; 
         lfoGain.gain.value = 0.014;
         sirenLfo.connect(lfoGain);
         lfoGain.connect(sirenGain.gain);
@@ -907,7 +903,6 @@
     let bigPikminLoopTimer = null;
     function startBigPikminAmbient(){
       if(muted || bigPikminLoopTimer) return;
-      // Heroic but still slightly ominous minor-key rhythm
       const pattern = [330, 392, 440, 392, 330, 277];
       let step = 0;
       function playStep(){
@@ -966,10 +961,11 @@
     }
   });
 
-  // Prevent ALL default touch behaviors on the body (no scroll)
-  document.body.addEventListener('touchstart', e=>e.preventDefault(), {passive:false});
-  document.body.addEventListener('touchmove', e=>e.preventDefault(), {passive:false});
-  document.body.addEventListener('touchend', e=>e.preventDefault(), {passive:false});
+  /* FIXED MOBILE TOUCH GESTURE INTERFERENCE */
+  document.body.addEventListener('touchmove', e => {
+    // Blocks page shifting / scrolling on mobile browsers during swipes
+    e.preventDefault();
+  }, { passive: false });
 
   function isTouchDevice(){
     return ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches;
@@ -1004,7 +1000,6 @@
 
   // ── SWIPE ON CANVAS ────────────────────────────────────────────
   const swipeHint = document.getElementById('swipeHint');
-  // hasSwipedOnce is intentionally NOT reset between lives — only reset on fullReset
   let hasSwipedOnce = false;
 
   (function setupSwipe(){
@@ -1034,7 +1029,7 @@
         hasSwipedOnce = true;
         swipeHint.classList.remove('show');
       }
-    }, {passive:true}); // passive ok since body handles prevention
+    }, {passive:true});
 
     canvas.addEventListener('touchend', ()=>{ touchActive=false; });
   })();
@@ -1108,7 +1103,6 @@
     gameRunning = true;
     levelStartGuard = Math.max(levelStartGuard, 60);
     Sound.startJingle();
-    // Show swipe hint for new players on touch devices
     if(isTouch && !hasSwipedOnce){
       swipeHint.classList.add('show');
       setTimeout(()=>swipeHint.classList.remove('show'), 5000);
@@ -1279,7 +1273,6 @@
     pacman.dir='left'; pacman.nextDir='left'; pacman.moving=false;
     resetGhosts();
     frightTimer=0; bigPikminTimer=0;
-    // DO NOT reset hasSwipedOnce here — swipe hint stays gone after first swipe
   }
 
   function endGame(won){
@@ -1315,10 +1308,8 @@
     return getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   }
 
-  // Pre-cache gradient canvas for walls (3D extruded look)
   function draw3DWall(x, y, w, h){
     const depth = 4;
-    // Top face (lighter)
     ctx.fillStyle = '#d4612e';
     ctx.beginPath();
     ctx.moveTo(x, y);
@@ -1328,7 +1319,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Right face (darker)
     ctx.fillStyle = '#4a1a08';
     ctx.beginPath();
     ctx.moveTo(x+w, y);
@@ -1338,7 +1328,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Main front face
     const grad = ctx.createLinearGradient(x+depth, y+depth, x+w-depth, y+h-depth);
     grad.addColorStop(0, '#a84020');
     grad.addColorStop(0.5, '#8b3a1a');
@@ -1346,12 +1335,10 @@
     ctx.fillStyle = grad;
     ctx.fillRect(x+depth, y+depth, w-depth*2, h-depth*2);
 
-    // Inner glow edge
     ctx.strokeStyle = 'rgba(224,112,58,0.4)';
     ctx.lineWidth = 0.7;
     ctx.strokeRect(x+depth, y+depth, w-depth*2, h-depth*2);
 
-    // Left face shadow
     ctx.fillStyle = '#3a1208';
     ctx.beginPath();
     ctx.moveTo(x, y);
@@ -1361,7 +1348,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Bottom face
     ctx.fillStyle = '#2a0c04';
     ctx.beginPath();
     ctx.moveTo(x, y+h);
@@ -1373,11 +1359,9 @@
   }
 
   function drawMaze(){
-    // Dark background with subtle texture
     ctx.fillStyle = '#050810';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle floor grid
     ctx.strokeStyle = 'rgba(30,50,80,0.3)';
     ctx.lineWidth = 0.5;
     for(let r=0;r<ROWS;r++){
@@ -1407,7 +1391,6 @@
       }
     }
 
-    // Big Pikmin green flowers
     bigPikminSpots.forEach(spot=>{
       if(!spot.active) return;
       const cx = spot.col*TILE+TILE/2, cy = spot.row*TILE+OFFSET_Y+TILE/2;
@@ -1456,7 +1439,6 @@
 
     if(isBig){
       const gp = 1 + Math.sin(Date.now()/100)*0.18;
-      // Outer glow rings (3D aura effect)
       [0.5, 0.3, 0.15].forEach((alpha, i)=>{
         ctx.save();
         ctx.globalAlpha = alpha;
@@ -1469,7 +1451,6 @@
     }
     ctx.scale(bigScale, bigScale);
 
-    // Shadow beneath
     ctx.save();
     ctx.globalAlpha = 0.25;
     ctx.fillStyle = '#000';
@@ -1478,13 +1459,11 @@
     ctx.fill();
     ctx.restore();
 
-    // Feet
     ctx.fillStyle = '#a8341f';
     const footBob = -bob*0.5;
     ctx.beginPath(); ctx.ellipse(-3.2, 7.5+footBob, 2.4, 1.6, 0, 0, Math.PI*2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(3.2, 7.5-footBob, 2.4, 1.6, 0, 0, Math.PI*2); ctx.fill();
 
-    // Body
     const squash = 1 - Math.abs(bob)*0.03;
     ctx.save();
     ctx.scale(1, squash);
@@ -1496,7 +1475,6 @@
     ctx.beginPath();
     ctx.ellipse(0, 1, 7.6, 7, 0, 0, Math.PI*2);
     ctx.fill();
-    // 3D specular highlight
     ctx.fillStyle = 'rgba(255,255,255,0.15)';
     ctx.beginPath();
     ctx.ellipse(-2, -2, 3, 2, -0.4, 0, Math.PI*2);
@@ -1517,18 +1495,15 @@
       ctx.beginPath(); ctx.arc(side*0.9+eyeDX*0.3, -1+eyeDY, 2.4, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = '#111';
       ctx.beginPath(); ctx.arc(side*0.9+eyeDX, -1+eyeDY, 1.2, 0, Math.PI*2); ctx.fill();
-      // Eye shine
       ctx.fillStyle = 'rgba(255,255,255,0.6)';
       ctx.beginPath(); ctx.arc(side*0.9+eyeDX-0.5, -1.5+eyeDY, 0.5, 0, Math.PI*2); ctx.fill();
     });
 
-    // Stem
     ctx.strokeStyle = getCss('--pikmin-stem');
     ctx.lineWidth = 1.8;
     ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(0, -6.5); ctx.lineTo(leafSway*4, -10.5); ctx.stroke();
 
-    // Leaf
     ctx.save();
     ctx.translate(leafSway*4, -10.5);
     ctx.rotate(leafSway*0.6);
@@ -1546,7 +1521,6 @@
       ctx.save();
       ctx.rotate(swordAngle);
       ctx.translate(8, 0);
-      // Blade glow
       ctx.save();
       ctx.shadowColor = 'rgba(200,230,255,0.8)';
       ctx.shadowBlur = 8;
@@ -1558,7 +1532,6 @@
       ctx.moveTo(2.5,-0.9); ctx.lineTo(10.5,0); ctx.lineTo(2.5,0.9);
       ctx.closePath(); ctx.fill();
       ctx.restore();
-      // Hilt
       ctx.strokeStyle = getCss('--sword-hilt');
       ctx.lineWidth = 2; ctx.lineCap='round';
       ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(2.5,0); ctx.stroke();
@@ -1568,6 +1541,7 @@
     ctx.restore();
   }
 
+  // ── DRAW GHOSTS ────────────────────────────────────────────────
   function drawZombie(g){
     ctx.save();
     ctx.translate(g.x, g.y);
@@ -1590,18 +1564,15 @@
     if(!g.eaten){
       ctx.save(); ctx.rotate(lurch);
 
-      // Shadow
       ctx.save(); ctx.globalAlpha=0.2; ctx.fillStyle='#000';
       ctx.beginPath(); ctx.ellipse(0, 10, 7, 3, 0, 0, Math.PI*2); ctx.fill();
       ctx.restore();
 
-      // Legs
       ctx.fillStyle=shirtColor;
       const legSwing=shamble*2.2;
       ctx.fillRect(-4.5, 5+Math.max(0,legSwing*0.4), 3, 6-Math.max(0,legSwing*0.4));
       ctx.fillRect(1.5, 5+Math.max(0,-legSwing*0.4), 3, 6-Math.max(0,-legSwing*0.4));
 
-      // Torso
       const torsoGrad=ctx.createLinearGradient(0,-3,0,6);
       torsoGrad.addColorStop(0, shirtColor);
       torsoGrad.addColorStop(1,'rgba(0,0,0,0.25)');
@@ -1611,23 +1582,19 @@
       ctx.lineTo(3,2.5); ctx.lineTo(1.2,5); ctx.lineTo(-1,2.8);
       ctx.lineTo(-3,5.5); ctx.lineTo(-5,2.8); ctx.closePath(); ctx.fill();
 
-      // Arms
       ctx.strokeStyle=bodyColor; ctx.lineWidth=2.6; ctx.lineCap='round';
       const armSwing=-shamble*3.5;
       ctx.beginPath(); ctx.moveTo(-6,-2); ctx.lineTo(-8.5,3+armSwing*0.3); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(6,-2); ctx.lineTo(8.5,3-armSwing*0.3); ctx.stroke();
 
-      // Head
       ctx.fillStyle=bodyColor;
       ctx.beginPath(); ctx.arc(0,-8,5.5,0,Math.PI*2); ctx.fill();
-      // 3D specular on head
       ctx.fillStyle='rgba(255,255,255,0.1)';
       ctx.beginPath(); ctx.ellipse(-1.5,-10,2.5,1.5,-0.3,0,Math.PI*2); ctx.fill();
 
       ctx.fillStyle='rgba(0,0,0,0.18)';
       ctx.beginPath(); ctx.arc(0,-8,5.5,Math.PI*0.55,Math.PI*1.05); ctx.closePath(); ctx.fill();
 
-      // Hair
       ctx.fillStyle=getCss('--zombie-tatter');
       [[-3.2,-12.5],[-0.8,-13.5],[1.6,-13.2],[3.6,-11.8]].forEach(([hx,hy])=>{
         ctx.beginPath(); ctx.moveTo(hx,hy+2.5); ctx.lineTo(hx-0.8,hy); ctx.lineTo(hx+1.1,hy+2.1);
@@ -1712,7 +1679,6 @@
     if(gameRunning) requestAnimationFrame(loop);
   }
 
-  // Initial paint
   drawMaze();
   ghosts.forEach(drawZombie);
   drawPikmin();
